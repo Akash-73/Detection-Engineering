@@ -1,0 +1,31 @@
+title: Long DNS TXT Query Indicating Tunneling or C2
+id: d9e2b7f4-1a86-4c53-9d2e-6b8f3a1c0e75
+status: experimental
+description: >
+    Detects abnormally long or high-volume DNS queries (especially TXT
+    records) consistent with DNS tunneling, data exfiltration over DNS, or
+    C2 channels that encode data in subdomains. DNS is often under-monitored,
+    making it a favored covert channel.
+author: Akash Sarkhel
+date: 2026/08/16
+references:
+    - https://attack.mitre.org/techniques/T1071/004/
+    - https://attack.mitre.org/techniques/T1048/003/
+logsource:
+    category: dns
+detection:
+    selection_txt:
+        query_type: 'TXT'
+    selection_long:
+        query|re: '.{50,}'      # unusually long query name (encoded data)
+    condition: selection_txt or selection_long
+falsepositives:
+    - Some legitimate services (SPF/DKIM lookups, certain CDNs, security
+      products) generate long or frequent TXT queries. Baseline and
+      allowlist known-good domains.
+level: medium
+tags:
+    - attack.command_and_control
+    - attack.t1071.004
+    - attack.exfiltration
+    - attack.t1048.003

@@ -1,0 +1,38 @@
+title: Suspicious PowerShell Encoded Command Execution
+id: 8a3f2c14-9b1e-4d7a-a6c2-1f0e5d8b7c31
+status: experimental
+description: >
+    Detects PowerShell execution using the -EncodedCommand (or its short
+    forms) parameter, a very common technique used by attackers and malware
+    to obfuscate the actual command being run. Legitimate administrative use
+    exists but is comparatively rare and worth reviewing.
+author: Akash Sarkhel
+date: 2026/08/16
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1027/
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_img:
+        - Image|endswith: '\powershell.exe'
+        - Image|endswith: '\pwsh.exe'
+        - OriginalFileName: 'PowerShell.EXE'
+    selection_flag:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+            - ' -e '
+            - ' -ec '
+    condition: selection_img and selection_flag
+falsepositives:
+    - Some legitimate management frameworks (e.g. SCCM, certain backup
+      agents) invoke encoded commands. Baseline these per environment and
+      allowlist the specific parent process + command pattern.
+level: medium
+tags:
+    - attack.execution
+    - attack.t1059.001
+    - attack.defense_evasion
+    - attack.t1027

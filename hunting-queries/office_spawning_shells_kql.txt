@@ -1,0 +1,35 @@
+// ============================================================
+// Threat Hunt: Rare parent-child process relationships spawning
+// PowerShell / cmd from Office applications
+// Platform: Microsoft Sentinel / Defender (KQL)
+// Author: Akash Sarkhel
+// MITRE: T1566.001 (Spearphishing Attachment), T1059
+// ------------------------------------------------------------
+// Hypothesis: Malicious documents spawn shells from Office apps.
+// Word/Excel/Outlook launching powershell.exe or cmd.exe is a
+// classic macro-malware / initial-access pattern and is rare in
+// normal use, making it a high-signal hunt.
+// ============================================================
+
+let office_parents = dynamic([
+    "winword.exe", "excel.exe", "powerpnt.exe",
+    "outlook.exe", "mspub.exe", "onenote.exe"
+]);
+let suspicious_children = dynamic([
+    "powershell.exe", "pwsh.exe", "cmd.exe",
+    "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe"
+]);
+DeviceProcessEvents
+| where Timestamp > ago(14d)
+| where tolower(InitiatingProcessFileName) in (office_parents)
+| where tolower(FileName) in (suspicious_children)
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    ParentProcess = InitiatingProcessFileName,
+    ChildProcess  = FileName,
+    CommandLine   = ProcessCommandLine
+| sort by Timestamp desc
+// Tuning: allowlist known-good add-ins / automation by
+// DeviceName + CommandLine pattern once baselined.

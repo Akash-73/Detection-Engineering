@@ -1,0 +1,38 @@
+title: AWS Access Key Used for Reconnaissance After First Appearance
+id: e3a7c1d9-5b42-4f8e-a0c6-2d9f1b4e8a37
+status: experimental
+description: >
+    Detects the classic pattern of a compromised/leaked AWS access key:
+    early enumeration calls (GetCallerIdentity, ListBuckets, describe*)
+    often from an unexpected source, shortly after the key is first seen.
+    Attackers who obtain a leaked key almost always run reconnaissance
+    first to understand what the key can access.
+author: Akash Sarkhel
+date: 2026/08/16
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+    - https://attack.mitre.org/techniques/T1580/
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_recon:
+        eventName:
+            - 'GetCallerIdentity'
+            - 'ListBuckets'
+            - 'ListUsers'
+            - 'DescribeInstances'
+            - 'GetAccountAuthorizationDetails'
+            - 'ListAccessKeys'
+    condition: selection_recon
+falsepositives:
+    - Legitimate administrators, CI/CD pipelines, and security tooling run
+      these calls routinely. Baseline expected source IPs / user agents /
+      principals and alert on recon from OUTSIDE that baseline, or correlate
+      with a key seen for the first time.
+level: medium
+tags:
+    - attack.discovery
+    - attack.t1580
+    - attack.initial_access
+    - attack.t1078.004

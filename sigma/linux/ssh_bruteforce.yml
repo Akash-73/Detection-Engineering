@@ -1,0 +1,30 @@
+title: SSH Authentication Failures Indicating Brute Force or Password Spray
+id: a1c8e5d3-7f24-4b9a-8e6c-2d1f0a4b7c93
+status: stable
+description: >
+    Detects repeated SSH authentication failures from a single source
+    consistent with brute force (many attempts, one user) or password spray
+    (many users, one source). Intended for aggregation/correlation in the
+    SIEM by src_ip over a time window.
+author: Akash Sarkhel
+date: 2026/08/16
+references:
+    - https://attack.mitre.org/techniques/T1110/
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        - 'Failed password for'
+        - 'Failed password for invalid user'
+        - 'Connection closed by authenticating user'
+    condition: selection | count() by src_ip > 10
+    timeframe: 5m
+falsepositives:
+    - Misconfigured legitimate automation or a user with a stale cached
+      credential. Confirm whether the source IP is known/internal.
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110
+    - attack.t1110.003
