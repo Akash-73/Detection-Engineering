@@ -1,0 +1,34 @@
+title: LSASS Memory Dump via comsvcs.dll MiniDump
+id: 790355cd-fc0f-4238-8870-1cfda0b71cd4
+status: experimental
+description: |
+  Detects rundll32 calling the MiniDump export of comsvcs.dll, a built-in way to dump process memory. Attackers use
+  it to dump LSASS and take credentials offline without bringing their own tools. The export is also called by its
+  ordinal (#24) to dodge simple string matches.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+author: Akash Sarkhel
+date: 2026-12-21
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+  - attack.defense-evasion
+  - attack.t1218.011
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\rundll32.exe'
+    - OriginalFileName: 'RUNDLL32.EXE'
+  selection_dll:
+    CommandLine|contains: 'comsvcs'
+  selection_export:
+    CommandLine|contains:
+      - 'MiniDump'
+      - '#24'
+      - '#+24'
+  condition: all of selection_*
+falsepositives:
+  - Very rare. Some troubleshooting scripts dump crashing services this way; confirm the target process ID is not LSASS.
+level: high

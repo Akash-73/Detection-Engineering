@@ -1,0 +1,36 @@
+title: Process From User-Writable Folder Contacts Telegram or Steam Community
+id: 7e9bc895-21dd-4db4-b970-2835a342afa0
+status: experimental
+description: |
+  Detects a process running from Temp, Downloads or the Public profile that connects to Telegram or Steam Community.
+  Several commodity infostealers read their real command-and-control address from a Telegram channel or a Steam
+  profile (a dead drop resolver) right after first execution. Legitimate Telegram and Steam clients run from their
+  install folders, not from Temp or Downloads.
+references:
+  - https://attack.mitre.org/techniques/T1102/001/
+author: Akash Sarkhel
+date: 2026-12-21
+tags:
+  - attack.command-and-control
+  - attack.t1102.001
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection_path:
+    Image|contains:
+      - '\AppData\Local\Temp\'
+      - '\Downloads\'
+      - '\Users\Public\'
+  selection_dest:
+    - DestinationHostname:
+        - 't.me'
+        - 'telegram.me'
+        - 'steamcommunity.com'
+    - DestinationHostname|endswith:
+        - '.t.me'
+        - '.steamcommunity.com'
+  condition: all of selection_*
+falsepositives:
+  - Portable Telegram or Steam builds run from Downloads. Rare in managed environments.
+level: medium

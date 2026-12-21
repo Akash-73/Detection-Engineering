@@ -1,0 +1,4 @@
+// Remote Access Tool Run as Portable Executable From a User Folder
+// Defender XDR (Advanced Hunting). Generated from the Sigma rule with: sigma convert -t kusto -p microsoft_xdr
+DeviceProcessEvents
+| where (FolderPath endswith "\\AnyDesk.exe" or FolderPath endswith "\\ScreenConnect.WindowsClient.exe" or FolderPath endswith "\\ScreenConnect.ClientService.exe" or FolderPath endswith "\\TeamViewer.exe" or FolderPath endswith "\\TeamViewerQS.exe" or FolderPath endswith "\\rutserv.exe" or FolderPath endswith "\\AteraAgent.exe") and (FolderPath contains "\\Downloads\\" or FolderPath contains "\\Desktop\\" or FolderPath contains "\\AppData\\Local\\Temp\\" or FolderPath contains "\\Users\\Public\\")

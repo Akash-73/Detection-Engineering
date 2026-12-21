@@ -1,0 +1,4 @@
+// Office App or Browser Launches Encoded PowerShell
+// Defender XDR (Advanced Hunting). Generated from the Sigma rule with: sigma convert -t kusto -p microsoft_xdr
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath endswith "\\winword.exe" or InitiatingProcessFolderPath endswith "\\excel.exe" or InitiatingProcessFolderPath endswith "\\powerpnt.exe" or InitiatingProcessFolderPath endswith "\\outlook.exe" or InitiatingProcessFolderPath endswith "\\onenote.exe" or InitiatingProcessFolderPath endswith "\\msedge.exe" or InitiatingProcessFolderPath endswith "\\chrome.exe" or InitiatingProcessFolderPath endswith "\\firefox.exe") and (FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\pwsh.exe") and (ProcessCommandLine contains " -enc" or ProcessCommandLine contains " -EncodedCommand" or ProcessCommandLine contains " -ec " or ProcessCommandLine contains " -e ")

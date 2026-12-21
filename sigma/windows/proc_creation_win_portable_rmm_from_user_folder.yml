@@ -1,0 +1,38 @@
+title: Remote Access Tool Run as Portable Executable From a User Folder
+id: 83e7b42e-b153-4dfe-82bd-8f7ffbb1cc33
+status: experimental
+description: |
+  Detects common remote monitoring and management (RMM) tools started from Downloads, Desktop, Temp or the Public
+  profile. Attackers send help-desk themed lures that make the user download a portable RMM client, which runs in
+  the user's context without admin rights and gets past software install controls.
+references:
+  - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a
+  - https://attack.mitre.org/techniques/T1219/
+author: Akash Sarkhel
+date: 2026-12-21
+tags:
+  - attack.command-and-control
+  - attack.t1219
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_tool:
+    Image|endswith:
+      - '\AnyDesk.exe'
+      - '\ScreenConnect.WindowsClient.exe'
+      - '\ScreenConnect.ClientService.exe'
+      - '\TeamViewer.exe'
+      - '\TeamViewerQS.exe'
+      - '\rutserv.exe'
+      - '\AteraAgent.exe'
+  selection_path:
+    Image|contains:
+      - '\Downloads\'
+      - '\Desktop\'
+      - '\AppData\Local\Temp\'
+      - '\Users\Public\'
+  condition: all of selection_*
+falsepositives:
+  - One-off support sessions where a user runs a vendor's portable client on purpose. Allowlist the RMM tools your IT team actually uses.
+level: medium

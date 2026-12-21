@@ -1,0 +1,12 @@
+// New Service Installed With Binary in a User-Writable Folder
+// Microsoft Sentinel, Windows System log collected into the Event table (event 7045).
+Event
+| where Source == "Service Control Manager" and EventID == 7045
+| extend ServiceName = extract(@'<Data Name="ServiceName">([^<]*)</Data>', 1, EventData),
+         ImagePath = extract(@'<Data Name="ImagePath">([^<]*)</Data>', 1, EventData),
+         AccountName = extract(@'<Data Name="AccountName">([^<]*)</Data>', 1, EventData)
+| where ImagePath contains @"\Users\Public\"
+    or ImagePath contains @"\AppData\"
+    or ImagePath contains @"\Windows\Temp\"
+    or ImagePath contains @"\PerfLogs\"
+| project TimeGenerated, Computer, ServiceName, ImagePath, AccountName

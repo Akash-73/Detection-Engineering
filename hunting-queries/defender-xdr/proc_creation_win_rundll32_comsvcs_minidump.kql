@@ -1,0 +1,4 @@
+// LSASS Memory Dump via comsvcs.dll MiniDump
+// Defender XDR (Advanced Hunting). Generated from the Sigma rule with: sigma convert -t kusto -p microsoft_xdr
+DeviceProcessEvents
+| where (FolderPath endswith "\\rundll32.exe" or ProcessVersionInfoOriginalFileName =~ "RUNDLL32.EXE") and ProcessCommandLine contains "comsvcs" and (ProcessCommandLine contains "MiniDump" or ProcessCommandLine contains "#24" or ProcessCommandLine contains "#+24")

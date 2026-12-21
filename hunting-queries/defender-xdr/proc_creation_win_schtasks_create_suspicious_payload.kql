@@ -1,0 +1,4 @@
+// Scheduled Task Created to Run a Payload From Temp, Downloads, Public or a URL
+// Defender XDR (Advanced Hunting). Generated from the Sigma rule with: sigma convert -t kusto -p microsoft_xdr
+DeviceProcessEvents
+| where (FolderPath endswith "\\schtasks.exe" or ProcessVersionInfoOriginalFileName =~ "schtasks.exe") and (ProcessCommandLine contains "/create" or ProcessCommandLine contains "-create") and (ProcessCommandLine contains "\\AppData\\Local\\Temp\\" or ProcessCommandLine contains "\\Downloads\\" or ProcessCommandLine contains "\\Users\\Public\\" or ProcessCommandLine contains " -enc" or ProcessCommandLine contains " -EncodedCommand" or ProcessCommandLine contains "mshta" or ProcessCommandLine contains "http://" or ProcessCommandLine contains "https://")

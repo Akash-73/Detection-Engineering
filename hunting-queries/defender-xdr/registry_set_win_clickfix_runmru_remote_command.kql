@@ -1,0 +1,8 @@
+// Possible ClickFix Execution - Run Dialog History Holds Remote Script Command
+// Defender XDR (Advanced Hunting). Hand-corrected from the Sigma conversion: RegistryKey holds the key path without the value name.
+DeviceRegistryEvents
+| where ActionType == "RegistryValueSet"
+| where RegistryKey contains @"\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU"
+| where RegistryValueData has_any ("powershell", "pwsh", "mshta", "curl", "bitsadmin")
+| where RegistryValueData contains "http://" or RegistryValueData contains "https://"
+| project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryValueName, RegistryValueData

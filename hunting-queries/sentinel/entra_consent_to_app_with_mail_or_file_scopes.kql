@@ -1,0 +1,17 @@
+// User consent to an app asking for mail or file access - illicit consent grant
+// Data: Microsoft Sentinel, AuditLogs (Entra ID). MITRE: T1528 Steal Application Access Token
+// Consent phishing gets a user to approve a malicious app; the app then reads mail or files with no password needed.
+AuditLogs
+| where TimeGenerated > ago(7d)
+| where OperationName == "Consent to application"
+| extend Actor = tostring(InitiatedBy.user.userPrincipalName),
+         ActorIP = tostring(InitiatedBy.user.ipAddress),
+         AppName = tostring(TargetResources[0].displayName),
+         AppObjectId = tostring(TargetResources[0].id)
+| mv-expand mp = TargetResources[0].modifiedProperties
+| where tostring(mp.displayName) == "ConsentAction.Permissions"
+| extend Permissions = tostring(mp.newValue)
+| where Permissions has_any ("Mail.Read", "Mail.ReadWrite", "Mail.Send", "Files.Read.All", "Files.ReadWrite.All", "full_access_as_user", "offline_access")
+| project TimeGenerated, Actor, ActorIP, AppName, AppObjectId, Permissions
+| order by TimeGenerated desc
+// Triage: check the app's publisher and reply URLs; if unknown, revoke the grant, remove the service principal and review the user's mailbox access.

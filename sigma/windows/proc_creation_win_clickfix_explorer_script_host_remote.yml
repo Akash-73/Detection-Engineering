@@ -1,0 +1,58 @@
+title: Possible ClickFix Execution - Explorer Spawns Script Host With Remote Content
+id: 823a434d-cace-467c-acae-0a8342130869
+status: experimental
+description: |
+  Detects the common ClickFix pattern: a fake verification or "fix" page tells the user to press Win+R and paste a
+  command. The command runs as a child of explorer.exe and pulls a remote payload with PowerShell or mshta.
+  A third branch catches the fake "I am not a robot" comment that many ClickFix lures append to the pasted command.
+references:
+  - https://attack.mitre.org/techniques/T1204/004/
+  - https://attack.mitre.org/techniques/T1218/005/
+author: Akash Sarkhel
+date: 2026-12-21
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.001
+  - attack.defense-evasion
+  - attack.t1218.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\explorer.exe'
+  selection_branch:
+    # PowerShell that downloads and runs remote content
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+      CommandLine|re: '(?i)https?://'
+      CommandLine|contains:
+        - 'iex'
+        - 'Invoke-Expression'
+        - 'irm '
+        - 'Invoke-RestMethod'
+        - 'iwr '
+        - 'Invoke-WebRequest'
+        - 'DownloadString'
+        - 'DownloadFile'
+    # mshta pointed straight at a URL
+    - Image|endswith: '\mshta.exe'
+      CommandLine|contains:
+        - 'http://'
+        - 'https://'
+    # the fake verification comment ClickFix pages append to the pasted command
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+        - '\mshta.exe'
+      CommandLine|contains:
+        - 'not a robot'
+        - 'Verification ID'
+        - 'reCAPTCHA'
+        - 'captcha'
+  condition: all of selection_*
+falsepositives:
+  - Administrators who run PowerShell one-liners that download scripts from the Run dialog. Baseline and allowlist known admin accounts.
+level: high

@@ -1,0 +1,18 @@
+// Inbox rule that hides or forwards mail - business email compromise follow-on
+// Data: Microsoft Sentinel, OfficeActivity (Exchange). MITRE: T1564.008 Email Hiding Rules, T1114.003 Email Forwarding Rule
+// After an account takeover, attackers add a rule that deletes or buries replies (RSS Feeds, Conversation History,
+// Archive) or forwards mail out, so the victim never sees the fraud thread.
+OfficeActivity
+| where TimeGenerated > ago(7d)
+| where Operation in ("New-InboxRule", "Set-InboxRule")
+| mv-apply p = todynamic(Parameters) on (
+    summarize Params = make_bag(bag_pack(tostring(p.Name), tostring(p.Value)))
+  )
+| extend HideAction = isnotempty(Params.DeleteMessage)
+    or tostring(Params.MoveToFolder) in~ ("RSS Feeds", "RSS Subscriptions", "Conversation History", "Archive", "Junk Email"),
+  ForwardAction = isnotempty(Params.ForwardTo) or isnotempty(Params.RedirectTo) or isnotempty(Params.ForwardAsAttachmentTo),
+  KeywordFilter = isnotempty(Params.SubjectContainsWords) or isnotempty(Params.SubjectOrBodyContainsWords) or isnotempty(Params.BodyContainsWords)
+| where HideAction or ForwardAction
+| project TimeGenerated, UserId, ClientIP, RuleName = tostring(Params.Name), HideAction, ForwardAction, KeywordFilter, Params
+| order by TimeGenerated desc
+// Triage: compare ClientIP with the user's recent sign-ins; a new IP or ASN plus a hiding rule is a strong account-takeover signal.

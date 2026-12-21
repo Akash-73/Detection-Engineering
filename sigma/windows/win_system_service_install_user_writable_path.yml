@@ -1,0 +1,35 @@
+title: New Service Installed With Binary in a User-Writable Folder
+id: 48c52ee3-73f6-47c1-8c9b-af0f9ab65234
+status: experimental
+description: |
+  Detects a new Windows service whose binary path points into the Public profile, a user's AppData, or a Temp
+  folder. Remote execution tools and many intrusions install a temporary service to run a payload as SYSTEM, and
+  the payload is usually dropped somewhere any user can write.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: Akash Sarkhel
+date: 2026-12-21
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.003
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    Provider_Name: 'Service Control Manager'
+    EventID: 7045
+  selection_path:
+    ImagePath|contains:
+      - '\Users\Public\'
+      - '\AppData\'
+      - '\Windows\Temp\'
+      - '\PerfLogs\'
+  condition: all of selection*
+falsepositives:
+  - Some per-user software updaters register services from AppData. Review the service name and signer and allowlist known updaters.
+level: high

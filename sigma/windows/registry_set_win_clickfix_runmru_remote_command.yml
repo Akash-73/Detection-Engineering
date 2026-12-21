@@ -1,0 +1,36 @@
+title: Possible ClickFix Execution - Run Dialog History Holds Remote Script Command
+id: 9c2aa310-b16e-4df3-9d4f-48e3892784ce
+status: experimental
+description: |
+  Detects a new RunMRU entry (the Win+R history) that contains a script host and a URL. ClickFix lures make the user
+  paste a download-and-run command into the Run dialog, and Windows records the pasted text under RunMRU.
+  Useful as a second signal when process command lines are truncated or not collected, and for scoping after the fact.
+references:
+  - https://attack.mitre.org/techniques/T1204/004/
+author: Akash Sarkhel
+date: 2026-12-21
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_key:
+    TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU\'
+  selection_host:
+    Details|contains:
+      - 'powershell'
+      - 'pwsh'
+      - 'mshta'
+      - 'curl'
+      - 'bitsadmin'
+  selection_remote:
+    Details|contains:
+      - 'http://'
+      - 'https://'
+  condition: all of selection_*
+falsepositives:
+  - Power users or admins who launch download commands from the Run dialog.
+level: high

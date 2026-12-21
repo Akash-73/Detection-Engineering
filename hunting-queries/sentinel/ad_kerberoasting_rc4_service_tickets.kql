@@ -1,0 +1,16 @@
+// Possible Kerberoasting - one account requests RC4 service tickets for many services
+// Data: Microsoft Sentinel, SecurityEvent 4769 from domain controllers. MITRE: T1558.003 Kerberoasting
+// RC4 (0x17) tickets can be cracked offline; a burst across many service accounts from one user is the tell.
+SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4769
+| extend EncType = extract(@'Name="TicketEncryptionType">([^<]+)<', 1, EventData),
+         ServiceName = extract(@'Name="ServiceName">([^<]+)<', 1, EventData),
+         ClientUser = extract(@'Name="TargetUserName">([^<]+)<', 1, EventData),
+         ClientIP = extract(@'Name="IpAddress">([^<]+)<', 1, EventData)
+| where EncType == "0x17"
+| where not(ServiceName endswith "$") and ServiceName !~ "krbtgt"
+| summarize Tickets = count(), Services = dcount(ServiceName), ServiceList = make_set(ServiceName, 20) by ClientUser, ClientIP, bin(TimeGenerated, 1h)
+| where Services >= 5
+| order by Services desc
+// Tuning: legacy apps that still need RC4 show up here; list them and move them to AES. Fix: long random service-account passwords or gMSA.

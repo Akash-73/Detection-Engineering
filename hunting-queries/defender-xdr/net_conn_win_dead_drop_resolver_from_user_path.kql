@@ -1,0 +1,10 @@
+// Process From User-Writable Folder Contacts Telegram or Steam Community
+// Defender XDR (Advanced Hunting). RemoteUrl can hold a bare host or a full URL, so the host is parsed first.
+DeviceNetworkEvents
+| where InitiatingProcessFolderPath contains @"\AppData\Local\Temp\"
+    or InitiatingProcessFolderPath contains @"\Downloads\"
+    or InitiatingProcessFolderPath contains @"\Users\Public\"
+| where isnotempty(RemoteUrl)
+| extend Host = tolower(tostring(parse_url(iff(RemoteUrl startswith "http", RemoteUrl, strcat("https://", RemoteUrl))).Host))
+| where Host in ("t.me", "telegram.me", "steamcommunity.com") or Host endswith ".t.me" or Host endswith ".steamcommunity.com"
+| project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessFolderPath, InitiatingProcessSHA256, RemoteUrl, RemoteIP
