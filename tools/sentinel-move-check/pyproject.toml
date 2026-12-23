@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-move-check"
+version = "0.1.0"
+description = "Read-only check of what breaks or changes when a Microsoft Sentinel workspace moves to the Defender portal"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Akash Sarkhel" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Security",
+]
+
+[project.scripts]
+sentinel-move-check = "sentinel_move_check.__main__:main"
+
+[tool.setuptools]
+packages = ["sentinel_move_check"]

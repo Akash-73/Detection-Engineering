@@ -1,0 +1,233 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/automationRules/ar-1",
+      "name": "ar-1",
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "properties": {
+        "displayName": "Close informational Sentinel incidents",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentProviderName",
+                "operator": "Equals",
+                "propertyValues": [
+                  "Azure Sentinel"
+                ]
+              }
+            },
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentSeverity",
+                "operator": "Equals",
+                "propertyValues": [
+                  "Informational"
+                ]
+              }
+            }
+          ]
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "ModifyProperties",
+            "actionConfiguration": {
+              "status": "Closed",
+              "classification": "BenignPositive",
+              "classificationReason": "SuspiciousButExpected"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/automationRules/ar-2",
+      "name": "ar-2",
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "properties": {
+        "displayName": "Escalate brute force incidents",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Boolean",
+              "conditionProperties": {
+                "operator": "Or",
+                "innerConditions": [
+                  {
+                    "conditionType": "Property",
+                    "conditionProperties": {
+                      "propertyName": "IncidentTitle",
+                      "operator": "Contains",
+                      "propertyValues": [
+                        "Brute force"
+                      ]
+                    }
+                  },
+                  {
+                    "conditionType": "Property",
+                    "conditionProperties": {
+                      "propertyName": "IncidentTitle",
+                      "operator": "Contains",
+                      "propertyValues": [
+                        "Password spray"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "RunPlaybook",
+            "actionConfiguration": {
+              "logicAppResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.Logic/workflows/PB-Escalate",
+              "tenantId": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/automationRules/ar-3",
+      "name": "ar-3",
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "properties": {
+        "displayName": "Tag Defender for Endpoint incidents",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentProviderName",
+                "operator": "Equals",
+                "propertyValues": [
+                  "Microsoft 365 Defender"
+                ]
+              }
+            }
+          ]
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "ModifyProperties",
+            "actionConfiguration": {
+              "labels": [
+                {
+                  "labelName": "MDE"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/automationRules/ar-4",
+      "name": "ar-4",
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "properties": {
+        "displayName": "Notify on new alerts",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "triggersOn": "Alerts",
+          "triggersWhen": "Created",
+          "conditions": []
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "RunPlaybook",
+            "actionConfiguration": {
+              "logicAppResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.Logic/workflows/PB-Notify-Alert",
+              "tenantId": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/automationRules/ar-5",
+      "name": "ar-5",
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "properties": {
+        "displayName": "Assign phishing incidents",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentRelatedAnalyticRuleIds",
+                "operator": "Contains",
+                "propertyValues": [
+                  "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-phish"
+                ]
+              }
+            }
+          ]
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "ModifyProperties",
+            "actionConfiguration": {
+              "owner": {
+                "objectId": "aaaaaaaa-0000-0000-0000-000000000001"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/automationRules/ar-6",
+      "name": "ar-6",
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "properties": {
+        "displayName": "Old title rule (switched off)",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": false,
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentTitle",
+                "operator": "Equals",
+                "propertyValues": [
+                  "Test"
+                ]
+              }
+            }
+          ]
+        },
+        "actions": []
+      }
+    }
+  ]
+}

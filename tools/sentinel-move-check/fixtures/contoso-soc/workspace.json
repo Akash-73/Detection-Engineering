@@ -1,0 +1,7 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc",
+  "name": "contoso-soc",
+  "properties": {
+    "customerId": "11111111-2222-3333-4444-555555555555"
+  }
+}

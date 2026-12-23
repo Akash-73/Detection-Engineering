@@ -23,6 +23,9 @@ hunting-queries/
   sentinel/           Sentinel hunts: BEC inbox rules, consent grants,
                       password spray, Kerberoasting, service installs
 playbooks/            step-by-step DFIR response guides
+tools/
+  sentinel-move-check/  read-only check of a Sentinel workspace before the
+                        move to the Defender portal
 tests/                rule validation + positive/negative test events (CI-ready)
 METHODOLOGY.md        how these detections are designed, tested, tuned
 ```
@@ -43,6 +46,10 @@ Each of these rules ships with test events in [`tests/rule_test_cases.json`](tes
 | [Office app or browser launches encoded PowerShell](sigma/windows/proc_creation_win_office_browser_encoded_powershell.yml) | Malicious documents, HTML smuggling and fake browser updates | Process creation | T1059.001, T1027 | [KQL](hunting-queries/defender-xdr/proc_creation_win_office_browser_encoded_powershell.kql) |
 
 Identity and Microsoft 365 hunts in [`hunting-queries/sentinel`](hunting-queries/sentinel): inbox rules that hide or forward mail after account takeover (T1564.008, T1114.003), consent to apps asking for mail or file access (T1528), password spray followed by a success from the same IP (T1110.003), and Kerberoasting bursts of RC4 service tickets (T1558.003).
+
+## Sentinel move check
+
+Microsoft Sentinel leaves the Azure portal after 31 March 2027. Most of a workspace carries over, but automation rules that match on incident titles, rules limited by incident provider, the Fusion rule and feeds on the retired HTTP Data Collector API can break quietly. [`tools/sentinel-move-check`](tools/sentinel-move-check) reads one workspace and lists what to fix before the move, with the Microsoft page behind each finding. It only reads. It has been tested on a made-up workspace and not yet on a live one: see [the sample report](tools/sentinel-move-check/docs/sample-report.md).
 
 ## Detection ↔ simulation pairing
 

@@ -1,0 +1,123 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/fusion",
+      "name": "fusion",
+      "kind": "Fusion",
+      "properties": {
+        "displayName": "Advanced Multistage Attack Detection",
+        "enabled": true,
+        "alertRuleTemplateName": "f71aba3d-28fb-450b-b192-4e76a83015c8"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/msic-mdca",
+      "name": "msic-mdca",
+      "kind": "MicrosoftSecurityIncidentCreation",
+      "properties": {
+        "displayName": "Create incidents based on Microsoft Defender for Cloud Apps alerts",
+        "enabled": true,
+        "productFilter": "Microsoft Cloud App Security",
+        "severitiesFilter": [
+          "High",
+          "Medium"
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/msic-old",
+      "name": "msic-old",
+      "kind": "MicrosoftSecurityIncidentCreation",
+      "properties": {
+        "displayName": "Create incidents based on Azure AD Identity Protection alerts",
+        "enabled": false,
+        "productFilter": "Azure Active Directory Identity Protection"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/msic-iot",
+      "name": "msic-iot",
+      "kind": "MicrosoftSecurityIncidentCreation",
+      "properties": {
+        "displayName": "Create incidents based on Microsoft Defender for IoT alerts",
+        "enabled": true,
+        "productFilter": "Azure Security Center for IoT",
+        "severitiesFilter": [
+          "High"
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-bf-1",
+      "name": "rule-bf-1",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Brute force attack against Azure Portal",
+        "enabled": true,
+        "severity": "Medium",
+        "query": "SigninLogs | where ResultType == 50126"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-bf-2",
+      "name": "rule-bf-2",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Brute force attack against Azure Portal ",
+        "enabled": true,
+        "severity": "High",
+        "query": "SigninLogs | where ResultType == 50053"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-phish",
+      "name": "rule-phish",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Phishing link clicked",
+        "enabled": true,
+        "severity": "High",
+        "query": "UrlClickEvents | where ActionType == 'ClickAllowed'"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-dc",
+      "name": "rule-dc",
+      "kind": "NRT",
+      "properties": {
+        "displayName": "Rare process launched on a domain controller",
+        "enabled": true,
+        "severity": "High",
+        "query": "SecurityEvent | where EventID == 4688"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-stale-incidents",
+      "name": "rule-stale-incidents",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "High severity incident untouched for 24 hours",
+        "enabled": true,
+        "severity": "Medium",
+        "query": "SecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| where Status == \"New\" and Severity == \"High\" and CreatedTime < ago(24h)\n| project IncidentNumber, Title, Description, Owner",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "P2D",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "tactics": [],
+        "incidentConfiguration": {
+          "createIncident": true
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/alertRules/rule-old",
+      "name": "rule-old",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Old disabled rule",
+        "enabled": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.Logic/workflows/PB-Escalate",
+      "name": "PB-Escalate",
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "triggers": {
+            "Microsoft_Sentinel_incident": {
+              "type": "ApiConnectionWebhook",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "body": {
+                  "callback_url": "@{listCallbackUrl()}"
+                },
+                "path": "/incident-creation"
+              }
+            }
+          },
+          "actions": {
+            "Is_it_from_Sentinel": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@triggerBody()?['object']?['properties']?['providerName']",
+                      "Azure Sentinel"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Post_to_Teams": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "body": {
+                      "messageBody": "New incident: https://portal.azure.com/#asset/Microsoft_Azure_Security_Insights/Incident@{triggerBody()?['object']?['id']}"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.Logic/workflows/PB-Isolate",
+      "name": "PB-Isolate",
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "triggers": {
+            "Microsoft_Sentinel_incident": {
+              "type": "ApiConnectionWebhook",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "body": {
+                  "callback_url": "@{listCallbackUrl()}"
+                },
+                "path": "/incident-creation"
+              }
+            }
+          },
+          "actions": {
+            "Isolate_device": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "https://api.securitycenter.microsoft.com/api/machines/isolate"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.Logic/workflows/LA-Billing-Report",
+      "name": "LA-Billing-Report",
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "triggers": {
+            "manual": {
+              "type": "Request"
+            }
+          },
+          "actions": {
+            "Send": {
+              "type": "Http",
+              "inputs": {
+                "body": "See https://portal.azure.com/#view/Microsoft_Azure_CostManagement and SecurityInsights pricing"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

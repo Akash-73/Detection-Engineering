@@ -1,0 +1,38 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/dataConnectors/xdr",
+      "name": "xdr",
+      "kind": "MicrosoftThreatProtection",
+      "properties": {
+        "tenantId": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/dataConnectors/aad",
+      "name": "aad",
+      "kind": "AzureActiveDirectory",
+      "properties": {
+        "tenantId": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/dataConnectors/okta",
+      "name": "okta",
+      "kind": "APIPolling",
+      "properties": {
+        "connectorUiConfig": {
+          "title": "Okta Single Sign-On"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/providers/Microsoft.SecurityInsights/dataConnectors/github",
+      "name": "github",
+      "kind": "RestApiPoller",
+      "properties": {
+        "connectorDefinitionName": "GitHubAuditDefinition"
+      }
+    }
+  ]
+}

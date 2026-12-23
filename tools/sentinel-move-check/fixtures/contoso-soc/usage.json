@@ -1,0 +1,38 @@
+{
+  "tables": [
+    {
+      "name": "PrimaryResult",
+      "columns": [
+        {
+          "name": "DataType",
+          "type": "string"
+        },
+        {
+          "name": "MB",
+          "type": "real"
+        },
+        {
+          "name": "LastSeen",
+          "type": "datetime"
+        }
+      ],
+      "rows": [
+        [
+          "FirewallSyslog_CL",
+          812.4,
+          "2026-12-20T23:10:41Z"
+        ],
+        [
+          "Okta_CL",
+          95.2,
+          "2026-12-21T02:04:13Z"
+        ],
+        [
+          "GitHubAudit_CL",
+          40.0,
+          "2026-12-21T03:00:00Z"
+        ]
+      ]
+    }
+  ]
+}

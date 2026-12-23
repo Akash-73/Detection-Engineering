@@ -1,0 +1,88 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/tables/SigninLogs",
+      "name": "SigninLogs",
+      "properties": {
+        "plan": "Analytics",
+        "retentionInDays": 90,
+        "schema": {
+          "name": "SigninLogs",
+          "tableType": "Microsoft",
+          "tableSubType": "Any",
+          "columns": []
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/tables/SecurityEvent",
+      "name": "SecurityEvent",
+      "properties": {
+        "plan": "Analytics",
+        "retentionInDays": 90,
+        "schema": {
+          "name": "SecurityEvent",
+          "tableType": "Microsoft",
+          "tableSubType": "Any",
+          "columns": []
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/tables/FirewallSyslog_CL",
+      "name": "FirewallSyslog_CL",
+      "properties": {
+        "plan": "Analytics",
+        "retentionInDays": 90,
+        "schema": {
+          "name": "FirewallSyslog_CL",
+          "tableType": "CustomLog",
+          "tableSubType": "Classic",
+          "columns": []
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/tables/HRApp_CL",
+      "name": "HRApp_CL",
+      "properties": {
+        "plan": "Analytics",
+        "retentionInDays": 90,
+        "schema": {
+          "name": "HRApp_CL",
+          "tableType": "CustomLog",
+          "tableSubType": "Classic",
+          "columns": []
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/tables/Okta_CL",
+      "name": "Okta_CL",
+      "properties": {
+        "plan": "Analytics",
+        "retentionInDays": 90,
+        "schema": {
+          "name": "Okta_CL",
+          "tableType": "CustomLog",
+          "tableSubType": "Classic",
+          "columns": []
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-soc/providers/Microsoft.OperationalInsights/workspaces/contoso-soc/tables/GitHubAudit_CL",
+      "name": "GitHubAudit_CL",
+      "properties": {
+        "plan": "Analytics",
+        "retentionInDays": 90,
+        "schema": {
+          "name": "GitHubAudit_CL",
+          "tableType": "CustomLog",
+          "tableSubType": "DataCollectionRuleBased",
+          "columns": []
+        }
+      }
+    }
+  ]
+}
